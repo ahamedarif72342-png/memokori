@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoKori — F-Commerce ক্যাশ মেমো মেকার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #f0fdfa;
+      --accent: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge-pro {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+    }
+    .badge-active {
+      background: #10b981;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 16px auto;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #1e293b;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      background: #fff;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15,118,110,0.12); }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2.2fr 0.7fr 1.1fr auto;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .item-row input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 32px;
+      height: 34px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 9px;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      color: #334155;
+    }
+    .chip:active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .pro-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .theme-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+    }
+    .theme-dot.selected { box-shadow: 0 0 0 2.5px #0f172a; }
+    .lock-tag {
+      font-size: 0.72rem;
+      background: #fef3c7;
+      color: #b45309;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* LIVE MEMO PREVIEW CARD */
+    .preview-wrapper {
+      background: #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+    }
+    #memo-card {
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      position: relative;
+    }
+    .memo-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 18px 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .memo-shop-wrap { display: flex; align-items: center; gap: 10px; }
+    #preview-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #fff;
+      display: none;
+    }
+    .memo-shop-name { font-size: 1.22rem; font-weight: 700; line-height: 1.2; }
+    .memo-shop-sub { font-size: 0.78rem; opacity: 0.9; }
+    .memo-title-box { text-align: right; }
+    .memo-title-label { font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; }
+    .memo-no { font-size: 0.92rem; font-weight: 700; }
+
+    .memo-body { padding: 16px 18px; position: relative; }
+    .memo-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+    }
+    .memo-cust strong { color: #0f172a; font-size: 0.9rem; }
+    .memo-date { text-align: right; color: #475569; white-space: nowrap; }
+
+    table.memo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .memo-table th {
+      background: var(--primary-light);
+      color: var(--accent);
+      text-align: left;
+      padding: 7px 6px;
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--primary);
+    }
+    .memo-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .num { text-align: right !important; white-space: nowrap; }
+
+    .memo-totals {
+      margin-left: auto;
+      width: 100%;
+      max-width: 240px;
+      font-size: 0.85rem;
+    }
+    .tot-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: #334155;
+    }
+    .cod-box {
+      margin-top: 8px;
+      background: var(--primary-light);
+      border: 1.5px solid var(--primary);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.98rem;
+    }
+
+    .stamp-badge {
+      display: none;
+      position: absolute;
+      bottom: 20px;
+      left: 18px;
+      padding: 4px 12px;
+      border: 2.5px solid #16a34a;
+      color: #16a34a;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 6px;
+      transform: rotate(-8deg);
+      opacity: 0.85;
+      letter-spacing: 0.5px;
+    }
+    .stamp-cod { border-color: #d97706; color: #d97706; }
+
+    .memo-note {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: #64748b;
+      text-align: center;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .watermark {
+      background: #f8fafc;
+      text-align: center;
+      padding: 6px;
+      font-size: 0.72rem;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+    }
+    .watermark strong { color: var(--primary); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* PRO MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .pro-list { margin: 12px 0; padding-left: 18px; font-size: 0.88rem; color: #334155; }
+    .pro-list li { margin-bottom: 5px; }
+    .pay-box {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .btn-wa {
+      display: block;
+      text-align: center;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+    .code-row { display: flex; gap: 8px; }
+    .code-row input {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      text-transform: uppercase;
+    }
+    .btn-unlock {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .close-link {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      color: #64748b;
+      font-size: 0.84rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 100%;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">🧾 MemoKori</div>
+    <button id="pro-btn" class="badge-pro" onclick="openProModal()">★ PRO আনলক (৳১৪৯)</button>
+  </div>
+
+  <div class="container">
+    <!-- Shop Info -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>১. আপনার পেজ / শপের তথ্য</span>
+        <span style="font-size:0.74rem; color:#10b981; font-weight:600;">অটো-সেভ হয়</span>
+      </div>
+      <div class="field">
+        <label>শপের নাম</label>
+        <input id="shopName" type="text" placeholder="যেমন: Dhaka Fashion House" value="আমার অনলাইন শপ" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>ফোন / হোয়াটসঅ্যাপ</label>
+          <input id="shopPhone" type="text" placeholder="017XX-XXXXXX" />
+        </div>
+        <div class="field">
+          <label>মেমো নং</label>
+          <input id="memoNo" type="text" />
+        </div>
+      </div>
+
+      <div class="pro-bar">
+        <span style="font-size:0.8rem; font-weight:600; color:#475569;">থিম:</span>
+        <div class="theme-dot selected" style="background:#0f766e" onclick="setTheme('#0f766e','#f0fdfa','#115e59',false,this)"></div>
+        <div class="theme-dot" style="background:#1d4ed8" onclick="setTheme('#1d4ed8','#eff6ff','#1e40af',true,this)"></div>
+        <div class="theme-dot" style="background:#9f1239" onclick="setTheme('#9f1239','#fff1f2','#881337',true,this)"></div>
+        <div class="theme-dot" style="background:#1e293b" onclick="setTheme('#1e293b','#f8fafc','#0f172a',true,this)"></div>
+
+        <label class="lock-tag" id="logo-trigger" onclick="handleLogoClick(event)">🖼️ শপ লোগো (PRO)</label>
+        <input type="file" id="logoInput" accept="image/*" style="display:none" />
+      </div>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="panel">
+      <div class="panel-title"><span>২. কাস্টমারের তথ্য</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>কাস্টমারের নাম</label>
+          <input id="custName" type="text" placeholder="যেমন: তানভীর আহমেদ" />
+        </div>
+        <div class="field">
+          <label>মোবাইল নম্বর</label>
+          <input id="custPhone" type="text" placeholder="018XX-XXXXXX" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>ডেলিভারি ঠিকানা</label>
+        <input id="custAddr" type="text" placeholder="বাসা, রোড, এলাকা, জেলা" />
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="panel">
+      <div class="panel-title"><span>৩. প্রোডাক্টের তালিকা</span></div>
+      <div id="items-container"></div>
+      <button class="btn-add" onclick="addItemRow()">+ আরেকটি প্রোডাক্ট যোগ করুন</button>
+    </div>
+
+    <!-- Charges & Payment -->
+    <div class="panel">
+      <div class="panel-title"><span>৪. ডেলিভারি চার্জ ও পেমেন্ট</span></div>
+      <div class="quick-chips">
+        <button class="chip" onclick="setDelivery(70)">ঢাকা ৳৭০</button>
+        <button class="chip" onclick="setDelivery(100)">সাব-ঢাকা ৳১০০</button>
+        <button class="chip" onclick="setDelivery(130)">ঢাকার বাইরে ৳১৩০</button>
+        <button class="chip" onclick="setDelivery(0)">ফ্রি ৳০</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>ডেলিভারি চার্জ (৳)</label>
+          <input id="deliveryCharge" type="number" value="70" min="0" />
+        </div>
+        <div class="field">
+          <label>ডিসকাউন্ট (৳)</label>
+          <input id="discount" type="number" value="0" min="0" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field" style="margin-bottom:0;">
+          <label>অগ্রিম পেমেন্ট (৳)</label>
+          <input id="advance" type="number" value="0" min="0" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>স্ট্যাম্প (PRO)</label>
+          <select id="stampSelect" onchange="handleStampChange()">
+            <option value="">কোনো স্ট্যাম্প নেই</option>
+            <option value="PAID">PAID (পরিশোধিত)</option>
+            <option value="COD">CASH ON DELIVERY</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Preview -->
+    <div class="preview-wrapper">
+      <div id="memo-card">
+        <div class="memo-header">
+          <div class="memo-shop-wrap">
+            <img id="preview-logo" alt="Logo" />
+            <div>
+              <div class="memo-shop-name" id="p-shopName">আমার অনলাইন শপ</div>
+              <div class="memo-shop-sub" id="p-shopPhone"></div>
+            </div>
+          </div>
+          <div class="memo-title-box">
+            <div class="memo-title-label">CASH MEMO</div>
+            <div class="memo-no" id="p-memoNo">#MK-1001</div>
+          </div>
+        </div>
+
+        <div class="memo-body">
+          <div class="memo-meta">
+            <div class="memo-cust">
+              <div style="font-size:0.72rem; color:#64748b;">কাস্টমার:</div>
+              <strong id="p-custName">কাস্টমারের নাম</strong>
+              <div id="p-custPhone"></div>
+              <div id="p-custAddr" style="color:#475569;"></div>
+            </div>
+            <div class="memo-date">
+              <div style="font-size:0.72rem; color:#64748b;">তারিখ:</div>
+              <strong id="p-date"></strong>
+            </div>
+          </div>
+
+          <table class="memo-table">
+            <thead>
+              <tr>
+                <th>প্রোডাক্ট</th>
+                <th class="num">পরিমাণ</th>
+                <th class="num">দাম</th>
+                <th class="num">মোট</th>
+              </tr>
+            </thead>
+            <tbody id="p-items"></tbody>
+          </table>
+
+          <div class="memo-totals">
+            <div class="tot-line"><span>সাব-টোটাল:</span><span id="p-sub">৳0</span></div>
+            <div class="tot-line"><span>ডেলিভারি চার্জ:</span><span id="p-del">৳70</span></div>
+            <div class="tot-line" id="row-disc" style="display:none;"><span>ডিসকাউন্ট:</span><span id="p-disc">-৳0</span></div>
+            <div class="tot-line" style="font-weight:600; border-top:1px solid #e2e8f0; padding-top:4px;"><span>সর্বমোট বিল:</span><span id="p-grand">৳70</span></div>
+            <div class="tot-line" id="row-adv" style="display:none; color:#16a34a;"><span>অগ্রিম পেমেন্ট:</span><span id="p-adv">-৳0</span></div>
+            <div class="cod-box">
+              <span id="p-due-label">বাকি (COD):</span>
+              <span id="p-due">৳70</span>
+            </div>
+          </div>
+
+          <div id="p-stamp" class="stamp-badge">PAID</div>
+
+          <div class="memo-note">আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ!</div>
+        </div>
+
+        <div class="watermark" id="p-watermark">
+          তৈরি করা হয়েছে <strong>MemoKori</strong> দিয়ে • ফ্রিতে মেমো বানান
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="downloadBtn" onclick="downloadMemo()">📥 মেমো ছবি সেভ করুন (PNG)</button>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div class="modal-bg" id="proModal">
+    <div class="modal">
+      <h3>★ MemoKori PRO — লাইফটাইম ৳১৪৯</h3>
+      <p style="font-size:0.84rem; color:#64748b;">একবার পেমেন্টেই আজীবন প্রফেশনাল মেমো বানান:</p>
+      <ul class="pro-list">
+        <li>নিচের <strong>MemoKori ওয়াটারমার্ক</strong> সম্পূর্ণ মুছে যাবে</li>
+        <li>আপনার শপের <strong>নিজস্ব লোগো</strong> বসাতে পারবেন</li>
+        <li>৪টি প্রিমিয়াম কালার থিম ও <strong>PAID / COD স্ট্যাম্প</strong></li>
+      </ul>
+      <div class="pay-box">
+        <strong>পেমেন্ট নিয়ম:</strong> বিকাশ/নগদ পার্সোনাল নম্বর <strong id="cfg-bkash"></strong>-এ <strong>৳১৪৯</strong> সেন্ড মানি করে নিচের বাটনে ক্লিক করে লাস্ট ৪ ডিজিট পাঠান—১ মিনিটে আনলক কোড পেয়ে যাবেন।
+      </div>
+      <a id="cfg-wa-link" class="btn-wa" href="#" target="_blank">💬 WhatsApp-এ আনলক কোড নিন</a>
+
+      <div style="font-size:0.8rem; font-weight:600; margin-bottom:5px; color:#334155;">কোড পেয়ে থাকলে নিচে বসান:</div>
+      <div class="code-row">
+        <input id="proCodeInput" type="text" placeholder="MKPRO-XXXX-XX" />
+        <button class="btn-unlock" onclick="activatePro()">আনলক</button>
+      </div>
+      <div id="codeMsg" style="font-size:0.8rem; margin-top:6px;"></div>
+      <button class="close-link" onclick="closeProModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <script>
+    // ======= এখানে শুধু নিজের নম্বর বসাবেন (Day 1 Setup) =======
+    const BKASH_NUMBER = "01516526606";          // আপনার বিকাশ/নগদ নম্বর
+    const WHATSAPP_NUMBER = "8801307338378";     // 880 সহ আপনার WhatsApp নম্বর
+    // ===========================================================
+
+    let isPro = localStorage.getItem('mk_pro') === '1';
+    let items = [{ name: 'কটন পাঞ্জাবি (L)', qty: 1, price: 1250 }];
+
+    function verifyProCode(raw) {
+      const code = raw.trim().toUpperCase();
+      const parts = code.split('-');
+      if (parts.length !== 3 || parts[0] !== 'MKPRO' || parts[1].length !== 4 || parts[2].length !== 2) return false;
+      const body = parts[1];
+      let sum = 17;
+      for (let i = 0; i < body.length; i++) {
+        sum = (sum * 31 + body.charCodeAt(i)) % 97;
+      }
+      return parts[2] === String(sum).padStart(2, '0');
+    }
+
+    function init() {
+      document.getElementById('cfg-bkash').textContent = BKASH_NUMBER;
+      const waText = encodeURIComponent("আসসালামু আলাইকুম, আমি MemoKori PRO (১৪৯ টাকা) নিতে চাই। পেমেন্ট করেছি, লাস্ট ৪ ডিজিট: ");
+      document.getElementById('cfg-wa-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+
+      const savedShop = localStorage.getItem('mk_shopName');
+      const savedPhone = localStorage.getItem('mk_shopPhone');
+      const savedLogo = localStorage.getItem('mk_logo');
+      if (savedShop) document.getElementById('shopName').value = savedShop;
+      if (savedPhone) document.getElementById('shopPhone').value = savedPhone;
+      if (savedLogo && isPro) showLogo(savedLogo);
+
+      const randNo = '#MK-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('memoNo').value = randNo;
+
+      const today = new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('p-date').textContent = today;
+
+      applyProUI();
+      renderItemInputs();
+      updatePreview();
+
+      ['shopName','shopPhone','memoNo','custName','custPhone','custAddr','deliveryCharge','discount','advance'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          localStorage.setItem('mk_shopName', document.getElementById('shopName').value);
+          localStorage.setItem('mk_shopPhone', document.getElementById('shopPhone').value);
+          updatePreview();
+        });
+      });
+
+      document.getElementById('logoInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          localStorage.setItem('mk_logo', ev.target.result);
+          showLogo(ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showLogo(src) {
+      const img = document.getElementById('preview-logo');
+      img.src = src;
+      img.style.display = 'block';
+    }
+
+    function applyProUI() {
+      const btn = document.getElementById('pro-btn');
+      const wm = document.getElementById('p-watermark');
+      const logoTag = document.getElementById('logo-trigger');
+      if (isPro) {
+        btn.textContent = '✓ PRO অ্যাক্টিভ';
+        btn.classList.add('badge-active');
+        wm.style.display = 'none';
+        logoTag.textContent = '🖼️ লোগো আপলোড';
+        logoTag.style.background = '#dcfce7';
+        logoTag.style.color = '#166534';
+      }
+    }
+
+    function renderItemInputs() {
+      const box = document.getElementById('items-container');
+      box.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <input type="text" placeholder="প্রোডাক্টের নাম" value="${it.name}" oninput="updateItem(${idx},'name',this.value)" />
+          <input type="number" min="1" value="${it.qty}" oninput="updateItem(${idx},'qty',this.value)" />
+          <input type="number" min="0" placeholder="দাম" value="${it.price}" oninput="updateItem(${idx},'price',this.value)" />
+          <button class="btn-del" onclick="removeItem(${idx})">×</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addItemRow() {
+      items.push({ name: '', qty: 1, price: 0 });
+      renderItemInputs();
+      updatePreview();
+    }
+
+    function removeItem(idx) {
+      if (items.length === 1) return;
+      items.splice(idx, 1);
+      renderItemInputs();
+      updatePreview();
+    }
+
+    function updateItem(idx, key, val) {
+      items[idx][key] = key === 'name' ? val : (Number(val) || 0);
+      updatePreview();
+    }
+
+    function setDelivery(val) {
+      document.getElementById('deliveryCharge').value = val;
+      updatePreview();
+    }
+
+    function setTheme(primary, light, accent, needsPro, el) {
+      if (needsPro && !isPro) { openProModal(); return; }
+      document.documentElement.style.setProperty('--primary', primary);
+      document.documentElement.style.setProperty('--primary-light', light);
+      document.documentElement.style.setProperty('--accent', accent);
+      document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function handleLogoClick(e) {
+      if (!isPro) { e.preventDefault(); openProModal(); return; }
+      document.getElementById('logoInput').click();
+    }
+
+    function handleStampChange() {
+      const sel = document.getElementById('stampSelect');
+      if (sel.value !== '' && !isPro) {
+        sel.value = '';
+        openProModal();
+        return;
+      }
+      const badge = document.getElementById('p-stamp');
+      if (sel.value === 'PAID') {
+        badge.textContent = 'PAID';
+        badge.className = 'stamp-badge';
+        badge.style.display = 'block';
+      } else if (sel.value === 'COD') {
+        badge.textContent = 'CASH ON DELIVERY';
+        badge.className = 'stamp-badge stamp-cod';
+        badge.style.display = 'block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function updatePreview() {
+      document.getElementById('p-shopName').textContent = document.getElementById('shopName').value || 'আমার অনলাইন শপ';
+      document.getElementById('p-shopPhone').textContent = document.getElementById('shopPhone').value;
+      document.getElementById('p-memoNo').textContent = document.getElementById('memoNo').value || '#MK-1001';
+      document.getElementById('p-custName').textContent = document.getElementById('custName').value || 'কাস্টমারের নাম';
+      document.getElementById('p-custPhone').textContent = document.getElementById('custPhone').value;
+      document.getElementById('p-custAddr').textContent = document.getElementById('custAddr').value;
+
+      const tbody = document.getElementById('p-items');
+      tbody.innerHTML = '';
+      let sub = 0;
+      items.forEach(it => {
+        const lineTot = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        sub += lineTot;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${it.name || 'প্রোডাক্ট'}</td>
+          <td class="num">${it.qty}</td>
+          <td class="num">৳${it.price}</td>
+          <td class="num"><strong>৳${lineTot}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const del = Number(document.getElementById('deliveryCharge').value) || 0;
+      const disc = Number(document.getElementById('discount').value) || 0;
+      const adv = Number(document.getElementById('advance').value) || 0;
+      const grand = Math.max(0, sub + del - disc);
+      const due = Math.max(0, grand - adv);
+
+      document.getElementById('p-sub').textContent = '৳' + sub;
+      document.getElementById('p-del').textContent = '৳' + del;
+      document.getElementById('row-disc').style.display = disc > 0 ? 'flex' : 'none';
+      document.getElementById('p-disc').textContent = '-৳' + disc;
+      document.getElementById('p-grand').textContent = '৳' + grand;
+      document.getElementById('row-adv').style.display = adv > 0 ? 'flex' : 'none';
+      document.getElementById('p-adv').textContent = '-৳' + adv;
+      document.getElementById('p-due').textContent = '৳' + due;
+      document.getElementById('p-due-label').textContent = due === 0 ? 'পরিশোধিত (PAID):' : 'বাকি (COD):';
+    }
+
+    function downloadMemo() {
+      const btn = document.getElementById('downloadBtn');
+      const card = document.getElementById('memo-card');
+      btn.textContent = 'ছবি তৈরি হচ্ছে...';
+      btn.disabled = true;
+
+      html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        const no = (document.getElementById('memoNo').value || 'memo').replace(/[^a-zA-Z0-9-_]/g, '');
+        link.download = `MemoKori_${no}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = '📥 মেমো ছবি সেভ করুন (PNG)';
+        btn.disabled = false;
+      }).catch(() => {
+        alert('ছবি সেভ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+        btn.textContent = '📥 মেমো ছবি সেভ করুন (PNG)';
+        btn.disabled = false;
+      });
+    }
+
+    function openProModal() {
+      document.getElementById('proModal').style.display = 'flex';
+    }
+    function closeProModal() {
+      document.getElementById('proModal').style.display = 'none';
+    }
+    function activatePro() {
+      const val = document.getElementById('proCodeInput').value;
+      const msg = document.getElementById('codeMsg');
+      if (verifyProCode(val)) {
+        isPro = true;
+        localStorage.setItem('mk_pro', '1');
+        applyProUI();
+        msg.style.color = '#16a34a';
+        msg.textContent = 'অভিনন্দন! MemoKori PRO আনলক হয়ে গেছে।';
+        setTimeout(closeProModal, 1200);
+      } else {
+        msg.style.color = '#dc2626';
+        msg.textContent = 'কোডটি সঠিক নয়। আবার চেক করুন।';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
